@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# IDEs e Editores
+.vscode/
+.idea/
+*.swp
+
+# Logs e arquivos temporários
+*.log
+.DS_Store

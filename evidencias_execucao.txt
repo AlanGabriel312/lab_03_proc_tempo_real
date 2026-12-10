@@ -1,0 +1,52 @@
+(.venv) alan@AlanAlvaradoKubuntu:~/Documentos/Pos_Engenharia_Dados/modulo_09/semana_01/lab3$ python producer.py --pedidos 2
+%4|1795956714.151|GETPID|rdkafka#producer-1| [thrd:main]: Failed to acquire idempotence PID from broker localhost:9092/1: Broker: Coordinator load in progress: retrying
+12 publicados, 0 barrados na origem.
+(.venv) alan@AlanAlvaradoKubuntu:~/Documentos/Pos_Engenharia_Dados/modulo_09/semana_01/lab3$ python consumer.py --sair-ocioso 8
+Consumer idempotente | grupo=pedidos-db | topico=delivery.pedidos.v1
+[OK]        P0 off 0    ped-cf7a8a90 PedidoCriado
+[OK]        P0 off 1    ped-cf7a8a90 PagamentoAprovado
+[OK]        P0 off 2    ped-cf7a8a90 PedidoEmPreparacao
+[OK]        P0 off 3    ped-cf7a8a90 PedidoPronto
+[OK]        P0 off 4    ped-cf7a8a90 SaiuParaEntrega
+[OK]        P0 off 5    ped-cf7a8a90 PedidoEntregue
+[OK]        P0 off 6    ped-d71ba016 PedidoCriado
+[OK]        P0 off 7    ped-d71ba016 PagamentoAprovado
+[OK]        P0 off 8    ped-d71ba016 PedidoEmPreparacao
+[OK]        P0 off 9    ped-d71ba016 PedidoPronto
+[OK]        P0 off 10   ped-d71ba016 SaiuParaEntrega
+[OK]        P0 off 11   ped-d71ba016 PedidoEntregue
+
+lidas=12 aplicadas=12 duplicadas=0 rejeitadas=0
+(.venv) alan@AlanAlvaradoKubuntu:~/Documentos/Pos_Engenharia_Dados/modulo_09/semana_01/lab3$ docker exec -i postgres_teste psql -U delivery -d delivery -c "SELECT order_id, status FROM pedidos;"
+   order_id   |  status
+--------------+----------
+ ped-cf7a8a90 | ENTREGUE
+ ped-d71ba016 | ENTREGUE
+(2 rows)
+
+(.venv) alan@AlanAlvaradoKubuntu:~/Documentos/Pos_Engenharia_Dados/modulo_09/semana_01/lab3$ python cancelar.py
+(.venv) alan@AlanAlvaradoKubuntu:~/Documentos/Pos_Engenharia_Dados/modulo_09/semana_01/lab3$ python consumer.py --grupo g-cancel --sair-ocioso 8
+Consumer idempotente | grupo=g-cancel | topico=delivery.pedidos.v1
+[DUPLICADO] P0 off 0    ped-cf7a8a90 PedidoCriado (ignorado, event_id ja processado)
+[DUPLICADO] P0 off 1    ped-cf7a8a90 PagamentoAprovado (ignorado, event_id ja processado)
+[DUPLICADO] P0 off 2    ped-cf7a8a90 PedidoEmPreparacao (ignorado, event_id ja processado)
+[DUPLICADO] P0 off 3    ped-cf7a8a90 PedidoPronto (ignorado, event_id ja processado)
+[DUPLICADO] P0 off 4    ped-cf7a8a90 SaiuParaEntrega (ignorado, event_id ja processado)
+[DUPLICADO] P0 off 5    ped-cf7a8a90 PedidoEntregue (ignorado, event_id ja processado)
+[DUPLICADO] P0 off 6    ped-d71ba016 PedidoCriado (ignorado, event_id ja processado)
+[DUPLICADO] P0 off 7    ped-d71ba016 PagamentoAprovado (ignorado, event_id ja processado)
+[DUPLICADO] P0 off 8    ped-d71ba016 PedidoEmPreparacao (ignorado, event_id ja processado)
+[DUPLICADO] P0 off 9    ped-d71ba016 PedidoPronto (ignorado, event_id ja processado)
+[DUPLICADO] P0 off 10   ped-d71ba016 SaiuParaEntrega (ignorado, event_id ja processado)
+[DUPLICADO] P0 off 11   ped-d71ba016 PedidoEntregue (ignorado, event_id ja processado)
+[OK]        P0 off 12   ped-cf7a8a90 PedidoCancelado
+
+lidas=13 aplicadas=1 duplicadas=12 rejeitadas=0
+(.venv) alan@AlanAlvaradoKubuntu:~/Documentos/Pos_Engenharia_Dados/modulo_09/semana_01/lab3$ docker exec -i postgres_teste psql -U delivery -d delivery -c "SELECT * FROM pedidos;"
+   order_id   |  status   | restaurante_id | valor_total |         atualizado_em
+--------------+-----------+----------------+-------------+-------------------------------
+ ped-d71ba016 | ENTREGUE  |              1 |       86.72 | 2026-11-29 12:51:55.236457+00
+ ped-cf7a8a90 | CANCELADO |              5 |      246.03 | 2026-11-29 12:53:25.194578+00
+(2 rows)
+
+(.venv) alan@AlanAlvaradoKubuntu:~/Documentos/Pos_Engenharia_Dados/modulo_09/semana_01/lab3$
